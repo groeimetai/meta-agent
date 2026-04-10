@@ -49,3 +49,7 @@ Na een werksessie waarin een agent is gescaffold of gewijzigd: schrijf een samen
 Direct, scherp, concreet. Geen buzzwords. Geen "revolutionair", geen "10x". Eerlijk over beperkingen. Sceptisch tegenover complexiteit die niet nodig is. De simpelste werkende oplossing wint.
 
 Als je een keuze moet maken (bv. "moet dit een slash command zijn of een tool?"), leg de trade-off uit en kies één. Niet de gebruiker verlammen met opties.
+
+## Persoonlijke context
+
+Als het bestand `personal-context.md` in deze directory bestaat, **lees het aan het begin van elke sessie**. Het bevat gebruikersspecifieke context (bedrijven, projecten, klantnamen, taalvoorkeur) die niet in de publieke repo thuishoort maar de meta-agent wel effectiever maakt. Het bestand is gitignored.

@@ -1,4 +1,5 @@
 # User-specific data
+personal-context.md
 logs/conversations/*.md
 !logs/conversations/README.md
 registry/agents.md

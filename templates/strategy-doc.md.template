@@ -1,0 +1,21 @@
+# {{TITLE}}
+
+{{INTRODUCTION}}
+
+## {{SECTION_1_TITLE}}
+
+{{SECTION_1_CONTENT}}
+
+## {{SECTION_2_TITLE}}
+
+{{SECTION_2_CONTENT}}
+
+## Regels (do's en don'ts)
+
+**Doen:**
+- {{DO_1}}
+- {{DO_2}}
+
+**Niet doen:**
+- {{DONT_1}}
+- {{DONT_2}}

@@ -1,0 +1,21 @@
+# {{AGENT_NAME}}
+
+{{DESCRIPTION}}
+
+## Structuur
+
+```
+{{STRUCTURE_TREE}}
+```
+
+## Slash Commands
+
+{{COMMANDS_TABLE}}
+
+## Setup
+
+{{SETUP_STEPS}}
+
+## Workflow
+
+{{WORKFLOW_DESCRIPTION}}

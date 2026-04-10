@@ -1,0 +1,143 @@
+"""
+{{SERVICE_NAME}} MCP server.
+
+Tools voor {{SERVICE_DESCRIPTION}}. Credentials worden intern geladen uit .env;
+de LLM ziet ze nooit.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import urllib.error
+import urllib.request
+
+from mcp.server.fastmcp import FastMCP
+
+
+# ----------------------------------------------------------------------------
+# Paths and env loading
+# ----------------------------------------------------------------------------
+
+ROOT = Path(__file__).resolve().parents[2]
+ENV_PATH = ROOT / ".env"
+
+
+def _load_env() -> dict[str, str]:
+    """Lees .env in een dict zonder os.environ te vervuilen."""
+    if not ENV_PATH.exists():
+        return {}
+    result: dict[str, str] = {}
+    for line in ENV_PATH.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        result[key.strip()] = value.strip().strip('"').strip("'")
+    return result
+
+
+def _update_env(updates: dict[str, str]) -> None:
+    """Patch .env: bestaande keys vervangen, nieuwe toevoegen.
+
+    Behoudt commentaarregels en volgorde. Gebruik dit alleen als je tokens
+    moet opslaan na een OAuth-flow. Voor read-only credentials niet nodig.
+    """
+    existing_lines: list[str] = []
+    if ENV_PATH.exists():
+        existing_lines = ENV_PATH.read_text().splitlines()
+
+    seen: set[str] = set()
+    new_lines: list[str] = []
+    for line in existing_lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or "=" not in stripped:
+            new_lines.append(line)
+            continue
+        key = stripped.split("=", 1)[0].strip()
+        if key in updates:
+            new_lines.append(f"{key}={updates[key]}")
+            seen.add(key)
+        else:
+            new_lines.append(line)
+
+    for key, value in updates.items():
+        if key not in seen:
+            new_lines.append(f"{key}={value}")
+
+    ENV_PATH.write_text("\n".join(new_lines) + "\n")
+
+
+# ----------------------------------------------------------------------------
+# HTTP helper
+# ----------------------------------------------------------------------------
+
+def _http_json(
+    method: str,
+    url: str,
+    *,
+    headers: dict[str, str] | None = None,
+    body: dict[str, Any] | None = None,
+) -> tuple[int, dict[str, str], Any]:
+    """Minimale JSON HTTP wrapper. Returned (status, headers, parsed body).
+
+    Raised RuntimeError bij HTTP errors met de body als context.
+    """
+    data = None
+    req_headers = dict(headers or {})
+    if body is not None:
+        data = json.dumps(body).encode("utf-8")
+        req_headers.setdefault("Content-Type", "application/json")
+
+    req = urllib.request.Request(url, data=data, method=method, headers=req_headers)
+    try:
+        with urllib.request.urlopen(req) as resp:
+            raw = resp.read()
+            parsed: Any
+            try:
+                parsed = json.loads(raw.decode("utf-8")) if raw else None
+            except json.JSONDecodeError:
+                parsed = raw.decode("utf-8", errors="replace")
+            return resp.status, dict(resp.headers), parsed
+    except urllib.error.HTTPError as e:
+        body_text = e.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"HTTP {e.code} on {url}: {body_text}") from None
+
+
+# ----------------------------------------------------------------------------
+# MCP server
+# ----------------------------------------------------------------------------
+
+mcp_server = FastMCP(
+    "{{SERVICE_NAME}}",
+    instructions="{{INSTRUCTIONS}}",
+)
+
+
+@mcp_server.tool()
+def {{TOOL_NAME}}({{TOOL_PARAMS}}) -> str:
+    """{{TOOL_DESCRIPTION}}"""
+    env = _load_env()
+    token = env.get("{{TOKEN_VAR}}")
+    if not token:
+        return "Error: {{TOKEN_VAR}} ontbreekt in .env"
+
+    try:
+        status, headers, body = _http_json(
+            "GET",
+            "{{ENDPOINT_URL}}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        return json.dumps(body, indent=2)
+    except RuntimeError as e:
+        return f"Error: {e}"
+
+
+# ----------------------------------------------------------------------------
+# Entrypoint
+# ----------------------------------------------------------------------------
+
+if __name__ == "__main__":
+    mcp_server.run()

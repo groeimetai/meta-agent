@@ -1,0 +1,19 @@
+---
+created: YYYY-MM-DD
+status: draft
+type: {{CONTENT_TYPE}}
+---
+
+# {{TITLE}}
+
+## {{SECTION_1_TITLE}}
+
+{{SECTION_1_GUIDANCE}}
+
+## {{SECTION_2_TITLE}}
+
+{{SECTION_2_GUIDANCE}}
+
+## {{SECTION_3_TITLE}}
+
+{{SECTION_3_GUIDANCE}}

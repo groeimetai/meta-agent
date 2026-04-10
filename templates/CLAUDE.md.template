@@ -1,0 +1,55 @@
+# {{AGENT_NAME}}
+
+{{ROLE_DESCRIPTION}}
+
+## Kernpositionering
+
+{{POSITIONING}}
+
+## Doelgroep
+
+{{AUDIENCE}}
+
+## Tone of Voice
+
+{{TONE_RULES}}
+
+## Werkregels
+
+{{WORK_RULES}}
+
+## Werkafspraken
+
+{{OPERATIONAL_RULES}}
+
+## Logging
+
+Na substantiële werksessies een samenvatting in `logs/conversations/YYYY-MM-DD-onderwerp.md` met:
+- Wat er is besproken of gemaakt
+- Welke beslissingen zijn genomen
+- Openstaande acties
+
+## Externe integraties
+
+{{MCP_TOOLS_DESCRIPTION}}
+
+## Andere agents aanmaken / aanroepen
+
+Als je tijdens je werk ontdekt dat je een aparte, persistente agent nodig hebt voor een deelprobleem (geen sub-task die je zelf kan oplossen, maar een eigen folder met eigen tools/commands/credentials): gebruik de `meta-agent` MCP server. Die is in user-scope geregistreerd en automatisch beschikbaar in deze sessie.
+
+Stappen:
+1. **Check eerst of er al een agent voor bestaat**: `meta-agent.list_built_agents()` — geeft de hele registry terug. Als er al een agent met overlappend doel staat, stel voor om die te gebruiken in plaats van een nieuwe te bouwen
+2. Doe de discovery met de gebruiker — wat moet de nieuwe agent doen, voor wie, welke credentials, output, cadans
+3. `meta-agent.get_brief_template()` — haal het skeleton op
+4. Vul het skeleton volledig in op basis van de discovery (geen TODO's, geen lege secties)
+5. `meta-agent.create_agent(project_name, target_dir, brief_markdown, dry_run=True)` — toon het plan aan de gebruiker
+6. Bij expliciet akkoord: opnieuw aanroepen met `dry_run=False`
+7. Toon de output, verwijs naar `/verify` in de nieuwe agent
+
+Een **bestaande** agent aanroepen in plaats van een nieuwe maken: `cd <pad-uit-registry> && claude -p "<vraag>"`. De registry bevat het pad en aanroep-instructies per agent.
+
+Regels:
+- Nooit `dry_run=False` zonder akkoord van de gebruiker
+- `target_dir` moet onder `~/Projects/` liggen
+- Vul de brief met échte content, geen placeholder-tekst — een gefaalde brief = een gefaalde scaffold
+- Skip de duplicatie-check (`list_built_agents`) niet — hij is goedkoop en voorkomt onnodige scaffolds

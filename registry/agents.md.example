@@ -1,0 +1,33 @@
+# Agent Registry
+
+Index van alle persistente agents die volgens het meta-agent patroon gebouwd zijn (zie `reference/architecture.md`). Gebruikt door:
+
+- **Mens**: snel overzicht van wat er bestaat, waar het staat, wat het doet
+- **Andere agents**: lookup om te checken of er al een agent voor een deelprobleem bestaat (via `meta-agent.list_built_agents()`)
+- **`meta-agent` MCP server**: bron voor de `list_built_agents` tool
+
+**Onderhoud**: hand-gecureerd. Wanneer een nieuwe agent via `meta-agent.create_agent` wordt gescaffold, voegt `/scaffold-headless` een rij toe. Wanneer een agent gedeprecateerd wordt: status op `archived` zetten, niet verwijderen.
+
+---
+
+## Snelle index
+
+| Agent | Pad | Status | Doel |
+|---|---|---|---|
+| **my-first-agent** | `~/Projects/my-first-agent/` | active | Example agent — replace with your actual agents |
+
+---
+
+## Per-agent details
+
+### my-first-agent
+
+- **Pad**: `~/Projects/my-first-agent/`
+- **Status**: active. Gescaffold via meta-agent op YYYY-MM-DD
+- **Gebruiker**: (who uses this agent)
+- **Doel**: (one paragraph)
+- **Slash commands**:
+  - `/example` — description
+- **MCP servers**: none
+- **Aanroepen door andere agents**: `cd ~/Projects/my-first-agent && claude -p "<prompt>"`
+- **Brief**: `agent-template/logs/conversations/YYYY-MM-DD-my-first-agent-brief.md`

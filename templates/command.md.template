@@ -1,0 +1,13 @@
+# /{{COMMAND_NAME}}
+
+{{ONE_LINE_DESCRIPTION}}
+
+{{INPUT_DESCRIPTION_IF_ARGUMENTS}}
+
+## Stappen
+
+{{NUMBERED_STEPS}}
+
+## Regels
+
+{{RULES_LIST}}

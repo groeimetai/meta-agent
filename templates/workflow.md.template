@@ -1,0 +1,19 @@
+# {{WORKFLOW_NAME}}
+
+{{ONE_LINE_DESCRIPTION}}
+
+## Wanneer gebruiken
+
+{{WHEN_TO_USE}}
+
+## Stappen
+
+{{NUMBERED_STEPS}}
+
+## Output
+
+{{OUTPUT_DESCRIPTION}}
+
+## Mapt naar slash command
+
+`/{{RELATED_COMMAND}}`

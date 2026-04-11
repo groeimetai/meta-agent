@@ -199,7 +199,53 @@ Niet elke agent is content-producerend. Een research-agent kan `questions/ → r
 
 ---
 
-## 8. Quality gates (verplichte checks vóór output)
+## 8. Kosten-tracking bij headless runs
+
+Agents met een headless/scheduled component (`scripts/headless/`, launchd plists) verbruiken Claude API tokens bij elke `claude -p` aanroep. Zonder tracking heb je geen inzicht in kosten per agent, per run of per maand.
+
+### Wanneer relevant
+
+- De agent heeft een wrapper-script dat `claude -p` aanroept (bv. via launchd, cron)
+- De wrapper draait onbeheerd — er kijkt geen mens mee
+
+**Niet relevant** als de agent alleen standalone Python scripts draait zonder Claude API (bv. directe API-calls via MCP servers). Dan zijn er geen Claude-tokens te tracken.
+
+### Implementatie
+
+1. **JSON output parsen**: draai `claude -p` met `--output-format json`. De output bevat `usage.input_tokens` en `usage.output_tokens` per turn, plus `model` info.
+
+2. **Loggen naar `logs/costs/YYYY-MM.csv`** (semicolon-delimited, NL-format):
+
+   ```
+   Datum;Tijd;Command;Model;Input tokens;Output tokens;Geschatte kosten USD;Exit code
+   10-04-2026;17:00;/timesheet-week;opus;12450;3200;0.18;0
+   ```
+
+   Geschatte kosten: `(input * input_price + output * output_price)`. Prijzen hardcoden per model of uit een config lezen.
+
+3. **Slash command `/costs [maand]`**: leest het CSV, toont totalen per week/maand, gemiddelde per run, duurste run. Read-only, geen API calls.
+
+4. **In het wrapper-script** (`scripts/headless/*.sh`):
+
+   ```bash
+   CLAUDE_OUTPUT=$(mktemp)
+   "$CLAUDE_BIN" -p "$PROMPT" --output-format json > "$CLAUDE_OUTPUT" 2>&1
+   # Parse usage en append naar logs/costs/
+   python3 scripts/parse_costs.py "$CLAUDE_OUTPUT" >> "logs/costs/$(date +%Y-%m).csv"
+   rm -f "$CLAUDE_OUTPUT"
+   ```
+
+5. **In `.gitignore`**: `logs/costs/` mee-committen (geen secrets, wel nuttige history) of excluden (per voorkeur gebruiker).
+
+### Wat NIET doen
+
+- Geen real-time budget enforcement in het script (dat doet `--max-budget-usd` al)
+- Geen aparte MCP server voor kosten — een CSV + slash command is genoeg
+- Geen tracking van interactieve sessies — die zie je via `/usage` in Claude Code zelf
+
+---
+
+## 9. Quality gates (verplichte checks vóór output)
 
 - **Tekst**: tone, lengte, factuele claims, geen buzzwords
 - **Beelden**: spelling op tekst-in-beeld, brand colors, geen generische AI-look
@@ -210,7 +256,7 @@ Een quality check die de gebruiker mag overslaan is geen quality check. Als iets
 
 ---
 
-## 9. Wat NIET in een agent thuishoort
+## 10. Wat NIET in een agent thuishoort
 
 - Custom UI / web frontend
 - Database (een map met markdown is een database)
@@ -223,7 +269,7 @@ Als je iets van dit lijstje overweegt: stop en heroverweeg. Het hoort bijna nooi
 
 ---
 
-## 10. Wanneer welke abstractie
+## 11. Wanneer welke abstractie
 
 | Probleem | Oplossing |
 |----------|-----------|
@@ -234,12 +280,13 @@ Als je iets van dit lijstje overweegt: stop en heroverweeg. Het hoort bijna nooi
 | Een herbruikbare structuur voor output (post format, rapport format) | Template in `templates/` |
 | Een kleine CLI-helper zonder credentials (filename gen, conversie) | Tool in `tools/` |
 | Een procedurele uitleg voor de mens, niet de agent | Workflow in `workflows/` |
+| Een agent met headless runs die tokens verbruikt | Kosten-tracking in `logs/costs/` + `/costs` command (zie §8) |
 
 Bij twijfel: kies de simpelste optie en kijk of het werkt. Abstractie achteraf toevoegen is goedkoper dan abstractie vooraf weghalen.
 
 ---
 
-## 11. Wanneer dit patroon NIET past: Managed Agents
+## 12. Wanneer dit patroon NIET past: Managed Agents
 
 Anthropic heeft een hosted service: **Claude Managed Agents** (`ant` CLI + `/v1/agents`, `/v1/environments`, `/v1/sessions` API, beta `managed-agents-2026-04-01`). Die lost een ander probleem op dan deze template. Weet wanneer je wijst naar welke.
 
@@ -292,11 +339,11 @@ Soms is het antwoord beide. Bijvoorbeeld: je bouwt hier eerst een prototype-agen
 
 ### Wat deze meta-agent doet
 
-Deze meta-agent bouwt **altijd** agents volgens deze template. Hij bouwt niet met Managed Agents. Wat hij wél doet is aan de poort checken of de template het juiste antwoord is, en de gebruiker naar Managed Agents wijzen als dat beter past. Zie `.claude/commands/new-agent.md` voor hoe de scope-check in de discovery zit.
+Deze meta-agent bouwt **altijd** agents volgens deze template. Hij bouwt niet met Managed Agents. Wat hij wél doet is aan de poort checken of de template het juiste antwoord is, en de gebruiker naar Managed Agents wijzen als dat beter past. Zie `.claude/commands/new-agent.md` voor hoe de scope-check in de discovery zit. Zie §11 voor de "Wanneer welke abstractie" tabel.
 
 ---
 
-## 12. Agents die andere agents aanmaken (`meta-agent` MCP server)
+## 13. Agents die andere agents aanmaken (`meta-agent` MCP server)
 
 De meta-agent stelt zichzelf bloot als MCP server (`mcp-servers/meta-agent/server.py`) zodat een gebouwde agent vanuit elke Claude Code sessie nieuwe persistente agents kan scaffolden — zonder eerst naar de agent-template directory te switchen.
 

@@ -21,7 +21,7 @@ Genereer een nieuwe agent op basis van een discovery-brief. Default: meest recen
    - Als hij niet leeg is: STOP. Vraag of je mag overschrijven of dat ze een andere map willen.
    - Als hij niet bestaat: maak hem aan met `mkdir -p`.
 
-5. **Maak de folderstructuur** op basis van het voorstel in de brief. Standaard altijd: `.claude/commands/`, `logs/conversations/`. Voorwaardelijk: `strategy/`, `templates/`, `content/{ideas,drafts,published}/`, `mcp-servers/<service>/`, `tools/`, `workflows/`.
+5. **Maak de folderstructuur** op basis van het voorstel in de brief. Standaard altijd: `.claude/commands/`, `logs/conversations/`. Voorwaardelijk: `strategy/`, `templates/`, `content/{ideas,drafts,published}/`, `mcp-servers/<service>/`, `tools/`, `workflows/`. Als de brief een headless/scheduled component bevat (launchd, cron, `claude -p`): voeg `logs/costs/` toe en genereer een `/costs` slash command (zie `reference/architecture.md` §8).
 
 6. **Genereer de bestanden** door templates uit `templates/` te lezen, placeholders in te vullen, en weg te schrijven naar de doelmap:
 
